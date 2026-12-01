@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/prakashjpn1-star/stagerelay/blob/main/schemas/run-report.schema.json",
+  "title": "run-report",
+  "description": "Immutable run review. Delay is show-time difference between persisted accepted events; missing ACK/COMPLETE stays null. Holds, repeats, package changes, issues and uncertainty retain source sequence IDs.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "final_sequence": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "outcome": {
+      "enum": [
+        "FINISHED",
+        "ABORTED"
+      ]
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "package_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "package_id",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 2000
+    },
+    "planned_cue_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "maxItems": 2000
+    },
+    "actual_go_order": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "occurrence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "sequence": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "active_elapsed_ms": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "occurrence_id",
+          "sequence",
+          "active_elapsed_ms"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100000
+    },
+    "department_delays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "occurrence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "department_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "ack_delay_ms": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "complete_delay_ms": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "occurrence_id",
+          "department_id",
+          "ack_delay_ms",
+          "complete_delay_ms"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100000
+    },
+    "hold_intervals": {
+      "type": "array"
+    },
+    "skips": {
+      "type": "array"
+    },
+    "issues": {
+      "type": "array"
+    },
+    "repeats": {
+      "type": "array"
+    },
+    "package_changes": {
+      "type": "array"
+    },
+    "unresolved_notes": {
+      "type": "array"
+    },
+    "unresolved_occurrences": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "maxItems": 100000
+    },
+    "final_active_elapsed_ms": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "time_uncertainty": {
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "report_id",
+    "run_id",
+    "final_sequence",
+    "outcome",
+    "packages",
+    "planned_cue_order",
+    "actual_go_order",
+    "department_delays",
+    "hold_intervals",
+    "skips",
+    "issues",
+    "repeats",
+    "package_changes",
+    "unresolved_notes",
+    "unresolved_occurrences",
+    "final_active_elapsed_ms",
+    "time_uncertainty"
+  ],
+  "additionalProperties": false
+}

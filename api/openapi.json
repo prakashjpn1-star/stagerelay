@@ -1,0 +1,2550 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "StageRelay offline API",
+    "version": "1.0.0",
+    "description": "Proposed contracts only; no server implementation is delivered. JSON Schema plus transactional semantic checks are required."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080/v1",
+      "description": "Proposed loopback endpoint; port is configurable."
+    }
+  ],
+  "paths": {
+    "/scripts/drafts": {
+      "post": {
+        "operationId": "post_scripts_drafts",
+        "summary": "Import or edit an original script draft.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "command_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "expected_revision": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "draft_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "blocks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "block_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                        },
+                        "order": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10000
+                        }
+                      },
+                      "required": [
+                        "block_id",
+                        "order",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 10000
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "command_id",
+                  "actor_id",
+                  "expected_revision",
+                  "draft_id",
+                  "blocks"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/scripts/{id}/publish": {
+      "post": {
+        "operationId": "post_scripts_id_publish",
+        "summary": "Publish immutable block text and source digest.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "command_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "expected_revision": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "draft_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "command_id",
+                  "actor_id",
+                  "expected_revision",
+                  "draft_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cues/drafts": {
+      "post": {
+        "operationId": "post_cues_drafts",
+        "summary": "Edit stable cue definitions and order.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "command_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "expected_revision": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "draft_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "cues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "cue_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10000
+                        },
+                        "display_order": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "type": {
+                          "enum": [
+                            "MANUAL",
+                            "READINESS_GATED",
+                            "TIMED_ADVISORY"
+                          ]
+                        },
+                        "anchor": {
+                          "type": "object",
+                          "properties": {
+                            "block_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                            },
+                            "start_codepoint": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "end_codepoint": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "quote": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 10000
+                            },
+                            "context_before": {
+                              "type": "string",
+                              "maxLength": 256
+                            },
+                            "context_after": {
+                              "type": "string",
+                              "maxLength": 256
+                            },
+                            "status": {
+                              "enum": [
+                                "RESOLVED",
+                                "AMBIGUOUS",
+                                "ORPHANED"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "block_id",
+                            "start_codepoint",
+                            "end_codepoint",
+                            "quote",
+                            "context_before",
+                            "context_after",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "departments": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                          },
+                          "maxItems": 10
+                        },
+                        "readiness_departments": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                          },
+                          "maxItems": 10
+                        },
+                        "guards": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "condition_id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                              },
+                              "expected": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "condition_id",
+                              "expected"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 100
+                        },
+                        "advisory_due_ms": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "prerequisites": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "cue_id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                              },
+                              "skipped_acceptable": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "cue_id",
+                              "skipped_acceptable"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 2000
+                        }
+                      },
+                      "required": [
+                        "cue_id",
+                        "label",
+                        "display_order",
+                        "type",
+                        "anchor",
+                        "departments",
+                        "readiness_departments",
+                        "guards",
+                        "advisory_due_ms",
+                        "prerequisites"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 2000
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "condition_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10000
+                        },
+                        "department_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                        }
+                      },
+                      "required": [
+                        "condition_id",
+                        "label",
+                        "department_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "command_id",
+                  "actor_id",
+                  "expected_revision",
+                  "draft_id",
+                  "cues",
+                  "conditions"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/anchors/compare": {
+      "post": {
+        "operationId": "post_anchors_compare",
+        "summary": "Propose deterministic mappings outside the live command lock.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "command_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "expected_revision": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "old_script_revision_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "new_script_revision_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "command_id",
+                  "actor_id",
+                  "expected_revision",
+                  "old_script_revision_id",
+                  "new_script_revision_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/anchors/{id}/resolve": {
+      "post": {
+        "operationId": "post_anchors_id_resolve",
+        "summary": "Record an explicit mapping decision.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "command_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "expected_revision": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "new_block_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "start_codepoint": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end_codepoint": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "command_id",
+                  "actor_id",
+                  "expected_revision",
+                  "new_block_id",
+                  "start_codepoint",
+                  "end_codepoint",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/packages": {
+      "post": {
+        "operationId": "post_packages",
+        "summary": "Validate and publish a digest-identified package.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "command_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "expected_revision": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "package": {
+                    "$ref": "../schemas/show-package.schema.json"
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "command_id",
+                  "actor_id",
+                  "expected_revision",
+                  "package"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs": {
+      "post": {
+        "operationId": "post_runs",
+        "summary": "Prepare a rehearsal or the unique active live session.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "command_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "expected_revision": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "run_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "production_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "package_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "mode": {
+                    "enum": [
+                      "REHEARSAL",
+                      "LIVE"
+                    ]
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "command_id",
+                  "actor_id",
+                  "expected_revision",
+                  "run_id",
+                  "production_id",
+                  "package_id",
+                  "mode"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/caller/acquire": {
+      "post": {
+        "operationId": "post_runs_id_caller_acquire",
+        "summary": "Acquire caller ownership with a new epoch.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/caller-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/caller/renew": {
+      "post": {
+        "operationId": "post_runs_id_caller_renew",
+        "summary": "Renew the current boot-local lease.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/caller-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/caller/handover": {
+      "post": {
+        "operationId": "post_runs_id_caller_handover",
+        "summary": "Atomically transfer ownership and increment epoch.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/caller-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/start": {
+      "post": {
+        "operationId": "post_runs_id_start",
+        "summary": "Start from PREPARED under valid ownership.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/run-control-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/readiness": {
+      "post": {
+        "operationId": "post_runs_id_readiness",
+        "summary": "Update assigned department readiness and revision.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/department-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/occurrences/{occ}/standby": {
+      "post": {
+        "operationId": "post_runs_id_occurrences_occ_standby",
+        "summary": "Select a PLANNED occurrence for explicit standby.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          },
+          {
+            "name": "occ",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/run-control-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/occurrences/{occ}/go": {
+      "post": {
+        "operationId": "post_runs_id_occurrences_occ_go",
+        "summary": "Recheck all eligibility and commit GO once.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          },
+          {
+            "name": "occ",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/go-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/occurrences/{occ}/outcome": {
+      "post": {
+        "operationId": "post_runs_id_occurrences_occ_outcome",
+        "summary": "Record ACK, COMPLETE or ISSUE for the exact department occurrence.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          },
+          {
+            "name": "occ",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/department-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/hold": {
+      "post": {
+        "operationId": "post_runs_id_hold",
+        "summary": "Freeze active time and prevent further GO.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/run-control-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/review": {
+      "post": {
+        "operationId": "post_runs_id_review",
+        "summary": "Record issue/readiness/dependency review decisions.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/run-control-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/resume": {
+      "post": {
+        "operationId": "post_runs_id_resume",
+        "summary": "Recheck review obligations and restart active time.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/run-control-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/occurrences/{occ}/skip": {
+      "post": {
+        "operationId": "post_runs_id_occurrences_occ_skip",
+        "summary": "Skip only PLANNED/STANDBY with a reason.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          },
+          {
+            "name": "occ",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/run-control-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/occurrences/{occ}/reset": {
+      "post": {
+        "operationId": "post_runs_id_occurrences_occ_reset",
+        "summary": "Rehearsal-only repeat on HOLD with dependency review.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          },
+          {
+            "name": "occ",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/run-control-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/adopt": {
+      "post": {
+        "operationId": "post_runs_id_adopt",
+        "summary": "Review and adopt a package on HOLD.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/run-control-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/notes": {
+      "post": {
+        "operationId": "post_runs_id_notes",
+        "summary": "Attach an original rehearsal note.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "command_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "expected_revision": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "note_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "source_occurrence_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "source_anchor": {
+                    "type": "object"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "command_id",
+                  "actor_id",
+                  "expected_revision",
+                  "note_id",
+                  "source_occurrence_id",
+                  "source_anchor",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/finish": {
+      "post": {
+        "operationId": "post_runs_id_finish",
+        "summary": "Finish only after every current cue is completed or skipped.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/run-control-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/abort": {
+      "post": {
+        "operationId": "post_runs_id_abort",
+        "summary": "Retain unresolved work in an aborted run.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/run-control-command.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/events": {
+      "get": {
+        "operationId": "get_runs_id_events",
+        "summary": "Read ordered events after a sequence, with a head watermark.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          },
+          {
+            "name": "after_sequence",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 200
+            }
+          },
+          {
+            "name": "head_sequence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/event-page.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/snapshot": {
+      "get": {
+        "operationId": "get_runs_id_snapshot",
+        "summary": "Read consistent package, state, outcomes and sequence.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/run-snapshot.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commands/{id}": {
+      "get": {
+        "operationId": "get_commands_id",
+        "summary": "Resolve a locally pending command by its stored receipt.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/{id}": {
+      "get": {
+        "operationId": "get_reports_id",
+        "summary": "Read a fixed run report without executing commands.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "get_health",
+        "summary": "Process health.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "get_ready",
+        "summary": "Database schema immutable storage and recovery readiness.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}": {
+      "get": {
+        "operationId": "get_jobs_job_id",
+        "summary": "Read pinned staged-job progress.",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}/cancel": {
+      "post": {
+        "operationId": "post_jobs_job_id_cancel",
+        "summary": "Request cancellation before publication.",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "command_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "expected_revision": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "job_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "command_id",
+                  "actor_id",
+                  "expected_revision",
+                  "job_id",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/packages/{id}": {
+      "get": {
+        "operationId": "get_packages_id",
+        "summary": "Read immutable package content and verified digest.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{id}/conditions": {
+      "post": {
+        "operationId": "post_runs_id_conditions",
+        "summary": "Update a named guard condition by its assigned department with expected revision.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read result or committed command receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/command-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted staged job; inspect job_id and pinned source revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/job-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured rejection without a new domain effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "command_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "expected_revision": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "run_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "condition_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "satisfied": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "command_id",
+                  "actor_id",
+                  "expected_revision",
+                  "run_id",
+                  "condition_id",
+                  "satisfied",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "LocalSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "local_session"
+      }
+    }
+  },
+  "security": [
+    {
+      "LocalSession": []
+    }
+  ]
+}

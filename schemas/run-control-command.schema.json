@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/prakashjpn1-star/stagerelay/blob/main/schemas/run-control-command.schema.json",
+  "title": "StageRelay run-control-command",
+  "description": "Action-specific required fields are checked by the operation. ADOPT/RESET require HOLD; RESET is rehearsal-only; SKIP requires an unissued occurrence.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "actor_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "expected_revision": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "caller_epoch": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "action": {
+      "enum": [
+        "START",
+        "STANDBY",
+        "HOLD",
+        "REVIEW",
+        "RESUME",
+        "SKIP",
+        "RESET",
+        "ADOPT",
+        "FINISH",
+        "ABORT"
+      ]
+    },
+    "occurrence_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "new_package_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reviewed_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "maxItems": 2000
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    }
+  },
+  "required": [
+    "schema_version",
+    "command_id",
+    "actor_id",
+    "expected_revision",
+    "run_id",
+    "caller_epoch",
+    "action",
+    "occurrence_id",
+    "new_package_id",
+    "reviewed_record_ids",
+    "reason"
+  ],
+  "additionalProperties": false
+}

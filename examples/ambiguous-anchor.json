@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "old_script_revision_id": "script-r1",
+  "new_script_revision_id": "script-r2",
+  "block_id": "title-passage",
+  "quote": "The title",
+  "context_before": "",
+  "context_after": " is ready.",
+  "new_text": "The title is ready. The title is ready.",
+  "candidates": [
+    {
+      "start_codepoint": 0,
+      "end_codepoint": 9
+    },
+    {
+      "start_codepoint": 20,
+      "end_codepoint": 29
+    }
+  ],
+  "expected": "AMBIGUOUS"
+}

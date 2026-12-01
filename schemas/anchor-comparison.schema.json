@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/prakashjpn1-star/stagerelay/blob/main/schemas/anchor-comparison.schema.json",
+  "title": "StageRelay anchor-comparison",
+  "description": "Hand-derived anchor comparison. More than one exact quote/context candidate is ambiguous; no first-match fallback.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "old_script_revision_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "new_script_revision_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "block_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "quote": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "context_before": {
+      "type": "string"
+    },
+    "context_after": {
+      "type": "string"
+    },
+    "new_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "start_codepoint": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "end_codepoint": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "start_codepoint",
+          "end_codepoint"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 10000
+    },
+    "expected": {
+      "enum": [
+        "RESOLVED",
+        "AMBIGUOUS",
+        "ORPHANED"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "old_script_revision_id",
+    "new_script_revision_id",
+    "block_id",
+    "quote",
+    "context_before",
+    "context_after",
+    "new_text",
+    "candidates",
+    "expected"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/prakashjpn1-star/stagerelay/blob/main/schemas/command-receipt.schema.json",
+  "title": "StageRelay command-receipt",
+  "description": "Stored immutable command result. A replay is the same result, not another mutation. Hash and counters in actual receipts are measured, never filled with example dummy values.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "payload_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "http_status": {
+      "type": "integer",
+      "minimum": 200,
+      "maximum": 599
+    },
+    "outcome": {
+      "enum": [
+        "ACCEPTED",
+        "REJECTED"
+      ]
+    },
+    "record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "maxItems": 200
+    },
+    "current_revision": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "sequence": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "command_id",
+    "payload_sha256",
+    "http_status",
+    "outcome",
+    "record_ids",
+    "current_revision",
+    "sequence"
+  ],
+  "additionalProperties": false
+}

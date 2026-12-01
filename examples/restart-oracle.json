@@ -1,0 +1,13 @@
+{
+  "kind": "HAND_DERIVED_EXPECTATION",
+  "run_id": "rehearsal-01",
+  "expected_run_state": "HOLD",
+  "expected_cue_states": [
+    {
+      "cue_id": "P1",
+      "occurrence_id": "rehearsal-01-P1-1",
+      "state": "GO_ISSUED"
+    }
+  ],
+  "reason": "Assume GO committed and its response was lost. Restart retains that occurrence, fences the old caller epoch and restores the latest persisted elapsed time. Receipt lookup returns the original GO; no second instruction is issued."
+}

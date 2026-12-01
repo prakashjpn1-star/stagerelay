@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "production_id": "pune-last-trunk",
+  "package_id": "last-trunk-package-r1",
+  "script_revision_id": "script-r1",
+  "cue_revision_id": "cues-r1",
+  "blocks": [
+    {
+      "block_id": "act-one",
+      "order": 1,
+      "text": "Act One. A trunk waits by the doorway."
+    },
+    {
+      "block_id": "title-passage",
+      "order": 2,
+      "text": "The title is ready."
+    },
+    {
+      "block_id": "prop-passage",
+      "order": 3,
+      "text": "Reveal the trunk."
+    },
+    {
+      "block_id": "act-two",
+      "order": 4,
+      "text": "Act Two. The empty room is quiet."
+    }
+  ],
+  "departments": [
+    "projection",
+    "stage",
+    "props"
+  ],
+  "cues": [
+    {
+      "cue_id": "P1",
+      "label": "Projection title",
+      "display_order": 1,
+      "type": "READINESS_GATED",
+      "anchor": {
+        "block_id": "title-passage",
+        "start_codepoint": 0,
+        "end_codepoint": 9,
+        "quote": "The title",
+        "context_before": "",
+        "context_after": " is ready.",
+        "status": "RESOLVED"
+      },
+      "departments": [
+        "projection"
+      ],
+      "readiness_departments": [
+        "projection"
+      ],
+      "guards": [],
+      "advisory_due_ms": null,
+      "prerequisites": []
+    },
+    {
+      "cue_id": "S1",
+      "label": "Stage reveal",
+      "display_order": 2,
+      "type": "MANUAL",
+      "anchor": {
+        "block_id": "prop-passage",
+        "start_codepoint": 0,
+        "end_codepoint": 16,
+        "quote": "Reveal the trunk",
+        "context_before": "",
+        "context_after": ".",
+        "status": "RESOLVED"
+      },
+      "departments": [
+        "stage",
+        "props"
+      ],
+      "readiness_departments": [],
+      "guards": [],
+      "advisory_due_ms": null,
+      "prerequisites": [
+        {
+          "cue_id": "P1",
+          "skipped_acceptable": false
+        }
+      ]
+    }
+  ],
+  "conditions": []
+}

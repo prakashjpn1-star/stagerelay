@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "command_id": "cmd-go-p1-once",
+  "actor_id": "caller-pune",
+  "expected_revision": "2",
+  "run_id": "rehearsal-01",
+  "caller_epoch": "4",
+  "occurrence_id": "rehearsal-01-P1-1",
+  "expected_readiness": [
+    {
+      "department_id": "projection",
+      "revision": "3"
+    }
+  ]
+}

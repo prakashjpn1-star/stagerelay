@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/prakashjpn1-star/stagerelay/blob/main/schemas/caller-command.schema.json",
+  "title": "StageRelay caller-command",
+  "description": "Owner and boot-local lease are checked in the transaction. ACQUIRE uses epoch 0 only for a never-owned prepared run; takeover always increments the server epoch.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "actor_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "expected_revision": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "caller_epoch": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "action": {
+      "enum": [
+        "ACQUIRE",
+        "RENEW",
+        "HANDOVER",
+        "FORCE_TAKEOVER"
+      ]
+    },
+    "incoming_actor_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    }
+  },
+  "required": [
+    "schema_version",
+    "command_id",
+    "actor_id",
+    "expected_revision",
+    "run_id",
+    "caller_epoch",
+    "action",
+    "incoming_actor_id",
+    "reason"
+  ],
+  "additionalProperties": false
+}

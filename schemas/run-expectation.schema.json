@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/prakashjpn1-star/stagerelay/blob/main/schemas/run-expectation.schema.json",
+  "title": "StageRelay run-expectation",
+  "description": "Narrative workflow expectation rather than an executed event log or fabricated receipt.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "HAND_DERIVED_EXPECTATION"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "expected_run_state": {
+      "enum": [
+        "RUNNING",
+        "HOLD",
+        "FINISHED",
+        "ABORTED"
+      ]
+    },
+    "expected_cue_states": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "cue_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "occurrence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          }
+        },
+        "required": [
+          "cue_id",
+          "occurrence_id",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 2000
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    }
+  },
+  "required": [
+    "kind",
+    "run_id",
+    "expected_run_state",
+    "expected_cue_states",
+    "reason"
+  ],
+  "additionalProperties": false
+}

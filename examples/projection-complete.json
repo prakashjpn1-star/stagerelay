@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "command_id": "cmd-projector-complete",
+  "actor_id": "projection-operator",
+  "expected_revision": "2",
+  "run_id": "rehearsal-01",
+  "occurrence_id": "rehearsal-01-P1-1",
+  "department_id": "projection",
+  "action": "COMPLETE",
+  "readiness_epoch": "1",
+  "ready": null,
+  "reason": "Fictional title instruction completed."
+}

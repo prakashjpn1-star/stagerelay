@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/prakashjpn1-star/stagerelay/blob/main/schemas/run-snapshot.schema.json",
+  "title": "StageRelay run-snapshot",
+  "description": "Consistent snapshot with selected and historical immutable package digests, sequence, conditions, run/occurrence states and department outcomes. Verify referenced package bytes before rendering a recovered session.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "mode": {
+      "enum": [
+        "REHEARSAL",
+        "LIVE"
+      ]
+    },
+    "state": {
+      "enum": [
+        "PREPARED",
+        "RUNNING",
+        "HOLD",
+        "FINISHED",
+        "ABORTED"
+      ]
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "sequence": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "selected_package_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "active_elapsed_ms": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "caller_epoch": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "readiness_epoch": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "time_uncertainty": {
+      "type": "boolean"
+    },
+    "occurrences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "occurrence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "cue_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "package_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "state": {
+            "enum": [
+              "PLANNED",
+              "STANDBY",
+              "GO_ISSUED",
+              "ACKNOWLEDGED",
+              "COMPLETED",
+              "NEEDS_ATTENTION",
+              "SKIPPED"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "is_current": {
+            "type": "boolean"
+          },
+          "required_departments": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            "maxItems": 10
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "department_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                },
+                "state": {
+                  "enum": [
+                    "NOT_ACKNOWLEDGED",
+                    "ACKNOWLEDGED",
+                    "COMPLETED",
+                    "ISSUE"
+                  ]
+                },
+                "revision": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              },
+              "required": [
+                "department_id",
+                "state",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "occurrence_id",
+          "cue_id",
+          "package_id",
+          "state",
+          "revision",
+          "is_current",
+          "required_departments",
+          "outcomes"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100000
+    },
+    "open_review_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "maxItems": 2000
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "package_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "package_id",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 2000
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "condition_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "satisfied": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "condition_id",
+          "satisfied",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "mode",
+    "state",
+    "revision",
+    "sequence",
+    "selected_package_id",
+    "active_elapsed_ms",
+    "caller_epoch",
+    "readiness_epoch",
+    "time_uncertainty",
+    "occurrences",
+    "open_review_ids",
+    "packages",
+    "conditions"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "HAND_DERIVED_EXPECTATION",
+  "run_id": "rehearsal-01",
+  "expected_run_state": "HOLD",
+  "expected_cue_states": [
+    {
+      "cue_id": "P1",
+      "occurrence_id": "rehearsal-01-P1-1",
+      "state": "COMPLETED"
+    },
+    {
+      "cue_id": "S1",
+      "occurrence_id": "rehearsal-01-S1-1",
+      "state": "STANDBY"
+    }
+  ],
+  "reason": "P1 completed during HOLD. Its prerequisite is now satisfied, but S1 still cannot receive GO until explicit reviewed resume."
+}

@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/prakashjpn1-star/stagerelay/blob/main/schemas/show-package.schema.json",
+  "title": "StageRelay show-package",
+  "description": "Canonical package content. Compute its digest from these bytes; reject duplicate IDs/orders, unresolved anchors, quote/range mismatch, invalid departments/guards, non-DAG prerequisites and invalid timing fields.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "production_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "script_revision_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "cue_revision_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        },
+        "required": [
+          "block_id",
+          "order",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 10000
+    },
+    "departments": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "maxItems": 10
+    },
+    "cues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "cue_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "display_order": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "type": {
+            "enum": [
+              "MANUAL",
+              "READINESS_GATED",
+              "TIMED_ADVISORY"
+            ]
+          },
+          "anchor": {
+            "type": "object",
+            "properties": {
+              "block_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "start_codepoint": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "end_codepoint": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 10000
+              },
+              "context_before": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "context_after": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "status": {
+                "enum": [
+                  "RESOLVED",
+                  "AMBIGUOUS",
+                  "ORPHANED"
+                ]
+              }
+            },
+            "required": [
+              "block_id",
+              "start_codepoint",
+              "end_codepoint",
+              "quote",
+              "context_before",
+              "context_after",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            "maxItems": 10
+          },
+          "readiness_departments": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            "maxItems": 10
+          },
+          "guards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "condition_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                },
+                "expected": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "condition_id",
+                "expected"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          },
+          "advisory_due_ms": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cue_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                },
+                "skipped_acceptable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "cue_id",
+                "skipped_acceptable"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 2000
+          }
+        },
+        "required": [
+          "cue_id",
+          "label",
+          "display_order",
+          "type",
+          "anchor",
+          "departments",
+          "readiness_departments",
+          "guards",
+          "advisory_due_ms",
+          "prerequisites"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 2000
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "condition_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "department_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          }
+        },
+        "required": [
+          "condition_id",
+          "label",
+          "department_id"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "schema_version",
+    "production_id",
+    "package_id",
+    "script_revision_id",
+    "cue_revision_id",
+    "blocks",
+    "departments",
+    "cues",
+    "conditions"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "command_id": "cmd-hold-01",
+  "actor_id": "caller-pune",
+  "expected_revision": "7",
+  "run_id": "rehearsal-01",
+  "caller_epoch": "4",
+  "action": "HOLD",
+  "occurrence_id": null,
+  "new_package_id": null,
+  "reviewed_record_ids": [],
+  "reason": "Pause for a fictional rehearsal note."
+}
